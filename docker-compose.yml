@@ -9,8 +9,10 @@ services:
         volumes:
             - ./app:/var/www
         depends_on:
-            - mysql
-            - redis
+            mysql:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
 
     web:
         image: nginx:alpine
@@ -32,9 +34,19 @@ services:
             MYSQL_DATABASE: laravel
         volumes:
             - db_data:/var/lib/mysql
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "-p$MYSQL_ROOT_PASSWORD"]
+            interval: 5s
+            timeout: 5s
+            retries: 5
 
     redis:
         image: redis:alpine
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 5s
+            timeout: 5s
+            retries: 5
 
     worker:
         build:
@@ -45,8 +57,10 @@ services:
             - ./app:/var/www
         command: php artisan queue:work --sleep=3 --tries=3
         depends_on:
-            - redis
-            - mysql
+            mysql:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
 
 volumes:
     db_data:
