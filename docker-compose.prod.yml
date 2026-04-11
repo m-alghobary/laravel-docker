@@ -1,6 +1,8 @@
 services:
-
   app:
+    build:
+      context: ./docker/php
+      target: production
     volumes: []
     restart: always
 
@@ -8,6 +10,13 @@ services:
     ports:
       - "80:80"
     restart: always
+    # Note: In a fully scaled environment, we might want a custom Nginx image
+    # that also includes the static assets from the PHP production image.
 
   worker:
+    build:
+      context: ./docker/php
+      target: production
+    volumes: []
     restart: always
+    # The worker uses the same image but inherited the command from the base compose file
