@@ -1,0 +1,13 @@
+services:
+
+  app:
+    volumes: []
+    restart: always
+
+  web:
+    ports:
+      - "80:80"
+    restart: always
+
+  worker:
+    restart: always
