@@ -1,5 +1,6 @@
 services:
   app:
+    image: ${APP_IMAGE:-laravel-app-prod}
     build:
       context: ./docker/php
       target: production
@@ -7,13 +8,17 @@ services:
     restart: always
 
   web:
+    build:
+      context: ./docker/nginx
+      args:
+        PHP_IMAGE: ${APP_IMAGE:-laravel-app-prod}
     ports:
       - "80:80"
     restart: always
-    # Note: In a fully scaled environment, we might want a custom Nginx image
-    # that also includes the static assets from the PHP production image.
+    volumes: []
 
   worker:
+    image: ${APP_IMAGE:-laravel-app-prod}
     build:
       context: ./docker/php
       target: production
