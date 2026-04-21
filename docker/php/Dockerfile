@@ -25,7 +25,10 @@ RUN { \
     echo 'opcache.fast_shutdown=1'; \
     } > /usr/local/etc/php/conf.d/docker-php-ext-opcache.ini
 
-# Install Redis extension
+# Copy custom php.ini settings
+COPY php.ini /usr/local/etc/php/conf.d/custom.ini
+
+# Install Redis extensionRUN pecl install redis && docker-php-ext-enable redis
 RUN pecl install redis && docker-php-ext-enable redis
 
 WORKDIR /var/www

@@ -12,7 +12,7 @@ Route::get('/test-job', function () {
 });
 
 Route::get('/test', function () {
-    return 'M-' . gethostname();
+    return  phpinfo();
 });
 
 Route::get('/', function () {
