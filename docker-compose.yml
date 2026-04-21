@@ -6,6 +6,8 @@ services:
             context: ./docker/php
             target: development
         working_dir: /var/www
+        deploy:
+            replicas: ${APP_REPLICAS:-1}
         volumes:
             - ./app:/var/www
             - ./docker/php/php.ini:/usr/local/etc/php/conf.d/custom.ini:ro
@@ -54,10 +56,12 @@ services:
             context: ./docker/php
             target: development
         working_dir: /var/www
+        deploy:
+            replicas: ${WORKER_REPLICAS:-1}
         volumes:
             - ./app:/var/www
             - ./docker/php/php.ini:/usr/local/etc/php/conf.d/custom.ini:ro
-        command: php artisan queue:work --sleep=3 --tries=3
+        command: php artisan queue:work --queue=${WORKER_QUEUES:-default} --sleep=3 --tries=3
         depends_on:
             mysql:
                 condition: service_healthy

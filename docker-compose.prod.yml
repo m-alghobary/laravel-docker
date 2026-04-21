@@ -4,6 +4,8 @@ services:
     build:
       context: ./docker/php
       target: production
+    deploy:
+      replicas: ${APP_REPLICAS:-1}
     volumes: []
     restart: always
 
@@ -22,6 +24,15 @@ services:
     build:
       context: ./docker/php
       target: production
+    deploy:
+      replicas: ${WORKER_REPLICAS:-1}
+    command: php artisan queue:work --queue=${WORKER_QUEUES:-default} --sleep=3 --tries=3
     volumes: []
     restart: always
-    # The worker uses the same image but inherited the command from the base compose file
+    environment:
+      APP_ENV: production
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
